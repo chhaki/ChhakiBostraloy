@@ -1,0 +1,35 @@
+YAML
+
+name: Build Chhaki Bostraloy APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
+        run: unzip ChhakiBostraloy_Android_Project.zip -d /tmp/chhaki
+
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
+        working-directory: /tmp/chhaki/ChhakiBostraloyAndroid
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chhaki-Bostraloy-APK
+          path: /tmp/chhaki/ChhakiBostraloyAndroid/app/build/outputs/apk/debug/app-debug.apk
